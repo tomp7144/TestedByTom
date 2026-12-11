@@ -35,9 +35,11 @@ needs no change for a normal post.
 
 ## Netlify costs (from Tom's May 2026 chats)
 
-Tom is on Netlify's credit-based Personal plan. Every deploy (every push to
-`main`) costs credits (about 15 each), and big photos cost bandwidth credits.
-He ran low in May 2026. So:
+Tom's Netlify team (tomp714) is on the credit-based Pro plan (checked Dec 11,
+2026), shared with f1delta, Kalli's sites, MDS and textbreadcrumbs. Every
+production deploy (every push to `main`) costs 15 credits; branch deploys and
+deploy previews cost 0. Big photos cost bandwidth credits. If the pool hits 0,
+every site on the team pauses. He ran low in May 2026. So:
 - **Batch publishes.** Each post still needs its own yes, but once approved,
   hold it with any other approved posts and push them to `main` together,
   unless Tom says to put one up right away. Ask him once how he wants a given
@@ -165,9 +167,11 @@ don't claim it's live.
   then 5-gallon grow bags). He also gave reviews of 3 products with photos in a
   chat outside that project (May 24, 2026). Good first posts if he wants them;
   confirm details with him before building.
-- Whether Netlify builds non-main branches (which would cost credits) isn't
-  known. If the Netlify connector is connected, check; otherwise assume only
-  `main` deploys.
+- Netlify connector (connected Dec 11, 2026): site id
+  `5ff94c01-74f3-468f-8572-0a246531ab20`. To confirm a publish, read the
+  project's current deploy and check its commit matches the pushed sha and its
+  state is `ready`. The connector can't show credits left; Tom checks those on
+  his Netlify team page. Non-main branches cost 0 credits either way.
 - `src/pages/recipes/testedbytom-smoothie.zip` is a stray file in the pages
   folder (not built into a page). Leave it unless Tom says to remove it.
 - Some older photos in `public/images/` are 2–8 MB originals. Shrinking them
