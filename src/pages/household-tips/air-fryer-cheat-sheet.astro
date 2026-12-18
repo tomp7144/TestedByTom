@@ -1,0 +1,468 @@
+---
+import Layout from '../../layouts/Layout.astro';
+---
+<Layout title="Air Fryer Cheat Sheet — TestedByTom" description="Air fryer temperatures and times for fries, chicken, hot dogs, salmon, veggies and leftovers. Tom's tested times marked.">
+<style>
+  main {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 2.5rem 1.25rem 5rem;
+  }
+
+  .breadcrumb {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    margin-bottom: 1.75rem;
+    letter-spacing: 0.03em;
+  }
+  .breadcrumb a { color: var(--rust); text-decoration: none; }
+  .breadcrumb a:hover { text-decoration: underline; }
+  .breadcrumb span { margin: 0 0.4rem; }
+
+  .post-header {
+    margin-bottom: 2rem;
+    padding-bottom: 2rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .post-tag {
+    display: inline-block;
+    background: var(--rust);
+    color: white;
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    padding: 0.25rem 0.65rem;
+    border-radius: 2px;
+    margin-bottom: 0.85rem;
+  }
+  .post-title {
+    font-family: 'Fraunces', serif;
+    font-size: clamp(1.6rem, 4.5vw, 2.4rem);
+    font-weight: 700;
+    color: var(--brown);
+    line-height: 1.2;
+    margin-bottom: 0.65rem;
+  }
+  .post-subtitle {
+    font-size: 1rem;
+    color: var(--text-muted);
+    font-style: italic;
+    font-family: 'Fraunces', serif;
+    line-height: 1.5;
+  }
+
+  /* ── FILTERS ── */
+  .filter-bar {
+    margin-bottom: 1.5rem;
+  }
+  .filter-label {
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 0.65rem;
+    display: block;
+  }
+  .filter-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .filter-btn {
+    background: var(--warm-white);
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    padding: 0.35rem 0.85rem;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: all 0.15s;
+    font-family: 'Lato', sans-serif;
+    letter-spacing: 0.03em;
+  }
+  .filter-btn:hover {
+    border-color: var(--tan);
+    color: var(--brown);
+  }
+  .filter-btn.active {
+    background: var(--rust);
+    border-color: var(--rust);
+    color: white;
+  }
+
+  /* ── TABLE ── */
+  .table-wrap {
+    overflow-x: auto;
+    border: 1px solid var(--border);
+    border-radius: 2px;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.88rem;
+    background: var(--warm-white);
+  }
+  thead {
+    background: var(--brown);
+    color: var(--cream);
+  }
+  th {
+    padding: 0.85rem 1rem;
+    text-align: left;
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    cursor: pointer;
+    user-select: none;
+  }
+  th:hover { color: var(--tan-light); }
+  th.sorted { color: var(--tan); }
+  th .sort-arrow { margin-left: 0.3rem; opacity: 0.5; }
+  th.sorted .sort-arrow { opacity: 1; }
+
+  tbody tr {
+    border-bottom: 1px solid var(--border);
+    transition: background 0.1s;
+  }
+  tbody tr:last-child { border-bottom: none; }
+  tbody tr:hover { background: var(--cream); }
+  tbody tr.hidden { display: none; }
+
+  td {
+    padding: 0.85rem 1rem;
+    vertical-align: top;
+    color: var(--brown);
+    line-height: 1.5;
+  }
+
+  .oil-name {
+    font-family: 'Fraunces', serif;
+    font-weight: 700;
+    font-size: 0.95rem;
+    color: var(--brown);
+    white-space: nowrap;
+  }
+
+  .smoke-temp {
+    font-weight: 700;
+    color: var(--brown);
+    white-space: nowrap;
+  }
+  .smoke-high { color: var(--green); }
+  .smoke-med { color: var(--rust); }
+  .smoke-low { color: #9b6b4a; }
+
+  .tag-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem;
+  }
+  .tag {
+    background: var(--tan-light);
+    border-radius: 2px;
+    padding: 0.15rem 0.5rem;
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--brown);
+    white-space: nowrap;
+  }
+  .tag.avoid {
+    background: #fde8e0;
+    color: #a03010;
+  }
+
+  .flavor-note {
+    font-style: italic;
+    color: var(--text-muted);
+    font-size: 0.83rem;
+  }
+
+  .no-results {
+    text-align: center;
+    padding: 3rem 1rem;
+    color: var(--text-muted);
+    font-style: italic;
+    font-family: 'Fraunces', serif;
+    display: none;
+  }
+
+  /* ── LEGEND ── */
+  .legend {
+    display: flex;
+    gap: 1.5rem;
+    flex-wrap: wrap;
+    margin-top: 1rem;
+    font-size: 0.78rem;
+    color: var(--text-muted);
+  }
+  .legend-item { display: flex; align-items: center; gap: 0.4rem; }
+  .legend-dot {
+    width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0;
+  }
+
+  .back-link {
+    display: inline-block;
+    margin-top: 3rem;
+    font-size: 0.85rem;
+    color: var(--rust);
+    text-decoration: none;
+  }
+  .back-link:hover { text-decoration: underline; }
+
+  @media (max-width: 640px) {
+    th, td { padding: 0.65rem 0.75rem; }
+  }
+</style>
+
+<main>
+  <div class="breadcrumb">
+    <a href="/">Home</a><span>›</span>
+    <a href="/household-tips">Household Tips</a><span>›</span>
+    Air Fryer Cheat Sheet
+  </div>
+
+  <div class="post-header">
+    <span class="post-tag">Reference · Kitchen</span>
+    <h1 class="post-title">Air Fryer Cheat Sheet</h1>
+    <p class="post-subtitle">Temps and times for the stuff that actually goes in the air fryer. The ones I've tested are marked.</p>
+  </div>
+
+  <div class="legend" style="flex-direction:column;align-items:flex-start;gap:0.4rem;margin:0 0 1.5rem;">
+    <div class="legend-item"><strong>Tom tested</strong> rows are times from my own recipes. Tap the name for the full recipe.</div>
+    <div class="legend-item"><strong>Starting point</strong> rows are common times I haven't tested myself yet. Every air fryer runs a little different, so check early the first time.</div>
+    <div class="legend-item">For meat, the clock is a guess and the thermometer is the answer. Safe temperatures are on the <a href="/household-tips/meat-temp-guide" style="color:var(--rust)">meat temperature guide</a>.</div>
+  </div>
+
+  <div class="filter-bar">
+    <span class="filter-label">Filter by</span>
+    <div class="filter-buttons">
+      <button class="filter-btn active" data-filter="all">Everything</button>
+      <button class="filter-btn" data-filter="tested">Tom Tested</button>
+      <button class="filter-btn" data-filter="chicken">Chicken</button>
+      <button class="filter-btn" data-filter="meat">Meat</button>
+      <button class="filter-btn" data-filter="seafood">Seafood</button>
+      <button class="filter-btn" data-filter="frozen">Frozen</button>
+      <button class="filter-btn" data-filter="veggies">Veggies</button>
+      <button class="filter-btn" data-filter="leftovers">Leftovers</button>
+    </div>
+  </div>
+
+  <div class="table-wrap">
+    <table id="guide-table">
+      <thead>
+        <tr>
+          <th data-col="name">Food <span class="sort-arrow">↕</span></th>
+          <th data-col="smoke" class="sorted">Temp <span class="sort-arrow">↓</span></th>
+          <th data-col="flavor">Time</th>
+          <th data-col="best">Tips</th>
+          <th data-col="avoid">Source</th>
+        </tr>
+      </thead>
+      <tbody id="guide-body">
+        <tr data-uses="meat tested">
+          <td><div class="oil-name"><a href="/recipes/air-fryer-hotdogs" style="color:inherit">Hot Dogs</a></div><div class="flavor-note">Whole or sliced</div></td>
+          <td><span class="smoke-temp smoke-med">400°F</span></td>
+          <td>5–7 min</td>
+          <td>Shake halfway.</td>
+          <td><div class="tag-list"><span class="tag">Tom tested</span></div></td>
+        </tr>
+        <tr data-uses="chicken tested">
+          <td><div class="oil-name"><a href="/recipes/chicken-bites" style="color:inherit">Chicken Bites</a></div><div class="flavor-note">Bite-size breast pieces</div></td>
+          <td><span class="smoke-temp smoke-med">390°F</span></td>
+          <td>about 10 min</td>
+          <td>I start checking at 7 minutes. Done at 165°F inside.</td>
+          <td><div class="tag-list"><span class="tag">Tom tested</span></div></td>
+        </tr>
+        <tr data-uses="veggies tested">
+          <td><div class="oil-name"><a href="/recipes/chicken-bites" style="color:inherit">Potato Wedges</a></div><div class="flavor-note">Fresh-cut</div></td>
+          <td><span class="smoke-temp smoke-med">390°F</span></td>
+          <td>about 20 min</td>
+          <td>Shake every few minutes.</td>
+          <td><div class="tag-list"><span class="tag">Tom tested</span></div></td>
+        </tr>
+        <tr data-uses="frozen">
+          <td><div class="oil-name">Frozen Fries</div><div class="flavor-note">Regular cut</div></td>
+          <td><span class="smoke-temp smoke-med">400°F</span></td>
+          <td>15–20 min</td>
+          <td>Don't crowd the basket. Shake twice.</td>
+          <td><div class="tag-list"><span class="tag avoid">Starting point</span></div></td>
+        </tr>
+        <tr data-uses="frozen chicken">
+          <td><div class="oil-name">Frozen Chicken Nuggets</div><div class="flavor-note">Breaded, precooked</div></td>
+          <td><span class="smoke-temp smoke-med">400°F</span></td>
+          <td>8–10 min</td>
+          <td>Flip halfway.</td>
+          <td><div class="tag-list"><span class="tag avoid">Starting point</span></div></td>
+        </tr>
+        <tr data-uses="frozen">
+          <td><div class="oil-name">Frozen Fish Sticks</div><div class="flavor-note">Breaded</div></td>
+          <td><span class="smoke-temp smoke-med">400°F</span></td>
+          <td>8–10 min</td>
+          <td>Flip halfway.</td>
+          <td><div class="tag-list"><span class="tag avoid">Starting point</span></div></td>
+        </tr>
+        <tr data-uses="chicken">
+          <td><div class="oil-name">Chicken Wings</div><div class="flavor-note">Raw, patted dry</div></td>
+          <td><span class="smoke-temp smoke-med">380°F</span></td>
+          <td>20–25 min</td>
+          <td>Flip halfway. Done at 165°F inside.</td>
+          <td><div class="tag-list"><span class="tag avoid">Starting point</span></div></td>
+        </tr>
+        <tr data-uses="chicken">
+          <td><div class="oil-name">Boneless Chicken Breast</div><div class="flavor-note">About 1 inch thick</div></td>
+          <td><span class="smoke-temp smoke-med">375°F</span></td>
+          <td>16–20 min</td>
+          <td>Flip halfway. Done at 165°F inside.</td>
+          <td><div class="tag-list"><span class="tag avoid">Starting point</span></div></td>
+        </tr>
+        <tr data-uses="chicken">
+          <td><div class="oil-name">Bone-In Chicken Thighs</div><div class="flavor-note">Skin on</div></td>
+          <td><span class="smoke-temp smoke-med">380°F</span></td>
+          <td>20–25 min</td>
+          <td>Skin side up for the last few minutes. Done at 165°F inside.</td>
+          <td><div class="tag-list"><span class="tag avoid">Starting point</span></div></td>
+        </tr>
+        <tr data-uses="meat">
+          <td><div class="oil-name">Boneless Pork Chops</div><div class="flavor-note">About 1 inch thick</div></td>
+          <td><span class="smoke-temp smoke-med">400°F</span></td>
+          <td>10–14 min</td>
+          <td>Flip halfway. Done at 145°F inside, then rest 3 min.</td>
+          <td><div class="tag-list"><span class="tag avoid">Starting point</span></div></td>
+        </tr>
+        <tr data-uses="meat">
+          <td><div class="oil-name">Burgers</div><div class="flavor-note">1/4 lb patties</div></td>
+          <td><span class="smoke-temp smoke-med">375°F</span></td>
+          <td>8–12 min</td>
+          <td>Flip halfway. Done at 160°F inside.</td>
+          <td><div class="tag-list"><span class="tag avoid">Starting point</span></div></td>
+        </tr>
+        <tr data-uses="meat">
+          <td><div class="oil-name">Bacon</div><div class="flavor-note">Regular cut</div></td>
+          <td><span class="smoke-temp smoke-med">350°F</span></td>
+          <td>8–12 min</td>
+          <td>Single layer. Watch it closely near the end.</td>
+          <td><div class="tag-list"><span class="tag avoid">Starting point</span></div></td>
+        </tr>
+        <tr data-uses="seafood">
+          <td><div class="oil-name">Salmon Fillets</div><div class="flavor-note">About 1 inch thick</div></td>
+          <td><span class="smoke-temp smoke-med">400°F</span></td>
+          <td>8–10 min</td>
+          <td>Done at 145°F, or when it flakes with a fork.</td>
+          <td><div class="tag-list"><span class="tag avoid">Starting point</span></div></td>
+        </tr>
+        <tr data-uses="veggies">
+          <td><div class="oil-name">Broccoli Florets</div><div class="flavor-note">Tossed in a little oil</div></td>
+          <td><span class="smoke-temp smoke-med">375°F</span></td>
+          <td>8–10 min</td>
+          <td>Shake halfway. Edges should brown.</td>
+          <td><div class="tag-list"><span class="tag avoid">Starting point</span></div></td>
+        </tr>
+        <tr data-uses="veggies">
+          <td><div class="oil-name">Brussels Sprouts</div><div class="flavor-note">Halved</div></td>
+          <td><span class="smoke-temp smoke-med">375°F</span></td>
+          <td>15–18 min</td>
+          <td>Shake halfway.</td>
+          <td><div class="tag-list"><span class="tag avoid">Starting point</span></div></td>
+        </tr>
+        <tr data-uses="leftovers">
+          <td><div class="oil-name">Leftover Pizza</div><div class="flavor-note">Slices</div></td>
+          <td><span class="smoke-temp smoke-med">350°F</span></td>
+          <td>3–5 min</td>
+          <td>Single layer so the crust crisps.</td>
+          <td><div class="tag-list"><span class="tag avoid">Starting point</span></div></td>
+        </tr>
+
+      </tbody>
+    </table>
+    <div class="no-results" id="no-results">Nothing matches that filter.</div>
+  </div>
+
+  <div class="legend">
+    <div class="legend-item">All times assume a preheated basket in a single layer. Want to know what I cook in? Read my <a href="/must-haves/ninja-speedi" style="color:var(--rust)">Ninja Speedi review</a>.</div>
+  </div>
+
+  <a href="/household-tips" class="back-link">← Back to Household Tips</a>
+</main>
+
+<script>
+  // ── FILTER ──
+  const filterBtns = document.querySelectorAll('.filter-btn');
+  const rows = document.querySelectorAll('#guide-body tr');
+  const noResults = document.getElementById('no-results');
+
+  filterBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      filterBtns.forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+
+      const filter = btn.dataset.filter;
+      let visible = 0;
+
+      rows.forEach(row => {
+        if (filter === 'all' || row.dataset.uses.includes(filter)) {
+          row.classList.remove('hidden');
+          visible++;
+        } else {
+          row.classList.add('hidden');
+        }
+      });
+
+      noResults.style.display = visible === 0 ? 'block' : 'none';
+    });
+  });
+
+  // ── SORT ──
+  const headers = document.querySelectorAll('th[data-col]');
+  let currentSort = { col: 'smoke', dir: 'desc' };
+
+  headers.forEach(th => {
+    th.addEventListener('click', () => {
+      const col = th.dataset.col;
+      if (currentSort.col === col) {
+        currentSort.dir = currentSort.dir === 'asc' ? 'desc' : 'asc';
+      } else {
+        currentSort.col = col;
+        currentSort.dir = col === 'smoke' ? 'desc' : 'asc';
+      }
+
+      headers.forEach(h => {
+        h.classList.remove('sorted');
+        h.querySelector('.sort-arrow').textContent = '↕';
+      });
+      th.classList.add('sorted');
+      th.querySelector('.sort-arrow').textContent = currentSort.dir === 'asc' ? '↑' : '↓';
+
+      const tbody = document.getElementById('guide-body');
+      const rowsArr = Array.from(rows);
+
+      rowsArr.sort((a, b) => {
+        let aVal, bVal;
+        if (col === 'smoke') {
+          aVal = parseInt(a.querySelector('.smoke-temp').textContent);
+          bVal = parseInt(b.querySelector('.smoke-temp').textContent);
+        } else if (col === 'name') {
+          aVal = a.querySelector('.oil-name').textContent.trim();
+          bVal = b.querySelector('.oil-name').textContent.trim();
+        } else {
+          aVal = a.cells[col === 'flavor' ? 2 : col === 'best' ? 3 : 4].textContent.trim();
+          bVal = b.cells[col === 'flavor' ? 2 : col === 'best' ? 3 : 4].textContent.trim();
+        }
+
+        if (typeof aVal === 'number') {
+          return currentSort.dir === 'asc' ? aVal - bVal : bVal - aVal;
+        }
+        return currentSort.dir === 'asc'
+          ? aVal.localeCompare(bVal)
+          : bVal.localeCompare(aVal);
+      });
+
+      rowsArr.forEach(row => tbody.appendChild(row));
+    });
+  });
+</script>
+</Layout>

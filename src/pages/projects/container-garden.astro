@@ -1,0 +1,461 @@
+---
+import Layout from '../../layouts/Layout.astro';
+
+const project = {
+  title: 'My First Container Garden in Marquette',
+  status: 'In Progress',
+  started: 'May 2026',
+  specs: [
+    { label: 'Zone', value: '4 (Marquette)' },
+    { label: 'Seeds', value: '11 packs, $86' },
+    { label: 'Containers', value: 'Bags, tubs, tote' },
+    { label: 'Seeds Started', value: 'May 14' },
+    { label: 'First Harvest', value: 'July 31' },
+    { label: 'Best Crop', value: 'Beans' },
+  ],
+};
+---
+
+<Layout title="My First Container Garden in Marquette | Projects | Tested by Tom" description="A first-year container garden in Marquette, Michigan, Zone 4. Seeds to harvest in grow bags, roadside tubs and a Rubbermaid tote, with honest updates.">
+<style>
+  main {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 2.5rem 1.25rem 5rem;
+    font-family: 'Lato', sans-serif;
+    color: var(--brown);
+  }
+
+  .back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #7a6050;
+    text-decoration: none;
+    margin-bottom: 1.75rem;
+    transition: color 0.2s;
+  }
+  .back-link:hover { color: var(--rust); }
+
+  .project-header {
+    background: var(--brown);
+    color: var(--cream);
+    padding: 2rem 2.25rem 1.75rem;
+    border-radius: 2px;
+    margin-bottom: 0;
+  }
+
+  .status-row {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 0.9rem;
+  }
+
+  .status-badge {
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    padding: 0.25rem 0.65rem;
+    border-radius: 2px;
+    background: #e8f0eb;
+    color: #2d4a3e;
+  }
+
+  .project-tag {
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--tan);
+  }
+
+  .project-header h1 {
+    font-family: 'Fraunces', serif;
+    font-size: clamp(1.4rem, 4vw, 2.1rem);
+    font-weight: 700;
+    line-height: 1.2;
+    color: #fff;
+    margin-bottom: 0.6rem;
+  }
+
+  .project-header .subtitle {
+    font-size: 0.9rem;
+    color: rgba(245,240,232,0.75);
+    font-style: italic;
+    font-family: 'Fraunces', serif;
+  }
+
+  .spec-bar {
+    background: var(--cream);
+    border: 1px solid var(--border);
+    border-top: none;
+    display: flex;
+    flex-wrap: wrap;
+    margin-bottom: 2.5rem;
+  }
+
+  .spec-item {
+    flex: 1 1 120px;
+    padding: 1rem 1.25rem;
+    border-right: 1px solid var(--border);
+  }
+  .spec-item:last-child { border-right: none; }
+
+  .spec-label {
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--rust);
+    display: block;
+    margin-bottom: 0.2rem;
+  }
+
+  .spec-value {
+    font-family: 'Fraunces', serif;
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--brown);
+  }
+
+  .log-section h2 {
+    font-family: 'Fraunces', serif;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--rust);
+    margin-bottom: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+  }
+
+  .log-section h2::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  .log-entry {
+    display: grid;
+    grid-template-columns: 120px 1fr;
+    gap: 0 2rem;
+    margin-bottom: 2.5rem;
+    padding-bottom: 2.5rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .log-entry:last-child {
+    border-bottom: none;
+    margin-bottom: 0;
+  }
+
+  .log-date {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: #7a6050;
+    letter-spacing: 0.04em;
+    padding-top: 0.2rem;
+    font-style: italic;
+  }
+
+  .log-label {
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--rust);
+    margin-bottom: 0.4rem;
+  }
+
+  .log-content h3 {
+    font-family: 'Fraunces', serif;
+    font-size: 1.2rem;
+    color: var(--brown);
+    margin-bottom: 0.75rem;
+    line-height: 1.3;
+  }
+
+  .log-content p {
+    font-size: 0.93rem;
+    line-height: 1.75;
+    color: #3a2a1a;
+    margin-bottom: 1rem;
+  }
+
+  .log-content p:last-child { margin-bottom: 0; }
+
+  .log-content ul {
+    margin: 0.5rem 0 1rem 1.25rem;
+    font-size: 0.9rem;
+    color: #3a2a1a;
+    line-height: 1.65;
+  }
+
+  .log-content li { margin-bottom: 0.3rem; }
+
+  .spec-block {
+    background: var(--cream);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--rust);
+    padding: 1rem 1.25rem;
+    margin: 1rem 0;
+    border-radius: 0 2px 2px 0;
+  }
+
+  .spec-block.tip {
+    border-left-color: #2d4a3e;
+  }
+
+  .spec-block-title {
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--rust);
+    margin-bottom: 0.6rem;
+  }
+
+  .spec-block.tip .spec-block-title {
+    color: #2d4a3e;
+  }
+
+  .spec-block p {
+    font-size: 0.88rem !important;
+    color: #5a4030 !important;
+    margin-bottom: 0 !important;
+  }
+
+  .photo-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.75rem;
+    margin-top: 1.5rem;
+  }
+
+  .photo-grid figure {
+    margin: 0;
+  }
+
+  .photo-grid img {
+    width: 100%;
+    border-radius: 2px;
+    border: 1px solid var(--border);
+    display: block;
+    object-fit: cover;
+    aspect-ratio: 4/3;
+  }
+
+  .photo-grid figcaption {
+    font-size: 0.72rem;
+    color: #7a6050;
+    font-style: italic;
+    margin-top: 0.35rem;
+    text-align: center;
+  }
+
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    margin: 1rem 0;
+  }
+
+  .col-block {
+    background: var(--cream);
+    border: 1px solid var(--border);
+    padding: 1rem 1.25rem;
+    border-radius: 2px;
+  }
+
+  .col-block-title {
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--brown);
+    margin-bottom: 0.6rem;
+  }
+
+  .col-block ul {
+    margin: 0 0 0 1rem !important;
+    font-size: 0.88rem !important;
+  }
+
+  .col-block.yes { border-top: 3px solid #2d4a3e; }
+  .col-block.no { border-top: 3px solid var(--rust); }
+  .col-block.yes .col-block-title { color: #2d4a3e; }
+  .col-block.no .col-block-title { color: var(--rust); }
+
+  @media (max-width: 580px) {
+    .log-entry {
+      grid-template-columns: 1fr;
+      gap: 0.25rem;
+    }
+    .log-date { margin-bottom: 0.5rem; }
+    .spec-item { flex: 1 1 100px; }
+    .two-col { grid-template-columns: 1fr; }
+  }
+</style>
+
+<main>
+  <a href="/projects" class="back-link">← All Projects</a>
+
+  <div class="project-header">
+    <div class="status-row">
+      <span class="status-badge">In Progress</span>
+      <span class="project-tag">Gardening · Backyard · Sustainability</span>
+    </div>
+    <h1>My First Container Garden in Marquette</h1>
+    <p class="subtitle">Seeds to harvest in grow bags, roadside tubs and a Rubbermaid tote. Zone 4, a short season, and a lot of Japanese beetles. Documented as it goes.</p>
+  </div>
+
+  <div class="spec-bar">
+    {project.specs.map(spec => (
+      <div class="spec-item">
+        <span class="spec-label">{spec.label}</span>
+        <span class="spec-value">{spec.value}</span>
+      </div>
+    ))}
+  </div>
+
+  <div class="log-section">
+    <h2>Project Log</h2>
+
+    <div class="log-entry">
+      <div class="log-date">May 6, 2026</div>
+      <div class="log-content">
+        <div class="log-label">Entry 01 — Seeds</div>
+        <h3>Ordering From Johnny's</h3>
+        <p>First real garden. I'm in Marquette, Zone 4, so the season is short and the frost hangs around late. I ordered 11 seed packs from Johnny's Selected Seeds for $86.</p>
+        <ul>
+          <li><strong>Greens:</strong> Red Russian Kale, Bright Lights Chard, Bloomsdale Spinach, Salanova Red Butter lettuce</li>
+          <li><strong>Brassicas:</strong> Belstar Broccoli</li>
+          <li><strong>Fruiting:</strong> Glacier Tomato, Provider Bean, Trilogy Mix Bean</li>
+          <li><strong>Herbs and flowers:</strong> Genovese Basil, Greek Oregano, Teddy Bear Sunflower</li>
+        </ul>
+        <p>I skipped chives and parsley. Parsley tastes a little soapy to me.</p>
+        <p>The pots and 75 quarts of soil showed up the next day.</p>
+      </div>
+    </div>
+
+    <div class="log-entry">
+      <div class="log-date">May 14, 2026</div>
+      <div class="log-content">
+        <div class="log-label">Entry 02 — Starting Seeds</div>
+        <h3>120 Seeds in Cups</h3>
+        <p>I started seeds indoors in cups with holes poked in the bottom: 8 cups per crop, 3 seeds per cup, 5 crops. That's 120 seeds.</p>
+        <p>The cups sat on top of the fridge and the stove under an overhead LED panel, plus a desk lamp.</p>
+        <div class="spec-block">
+          <div class="spec-block-title">Lesson Learned</div>
+          <p>Keep the desk lamp back. I had it too close to a spider plant and browned the leaves.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="log-entry">
+      <div class="log-date">May 17–21, 2026</div>
+      <div class="log-content">
+        <div class="log-label">Entry 03 — Sprouts</div>
+        <h3>Close to 100% Germination</h3>
+        <p>Lettuce came up first on May 17, then the kale. By May 21 I was close to 100% germination.</p>
+        <p>We still had frost at night that week, so everything stayed inside.</p>
+      </div>
+    </div>
+
+    <div class="log-entry">
+      <div class="log-date">May 25–27, 2026</div>
+      <div class="log-content">
+        <div class="log-label">Entry 04 — Hardening Off</div>
+        <h3>Bean Day and a Real Grow Light</h3>
+        <p>On warm days in the 60s, the cups went outside for an hour or two of sun to toughen up.</p>
+        <p>May 27 was bean day. I direct-sowed Provider and Trilogy Mix beans, one 5-gallon bag each. I also thinned the seedlings down. I think I waited too long to clip them.</p>
+        <p>Then I pulled a 4,000-lumen, 5000K shop light out of the garage and hung it in the basement about 18 to 24 inches over the seedlings, on 16 hours and off 8. I wish I would have done this earlier.</p>
+      </div>
+    </div>
+
+    <div class="log-entry">
+      <div class="log-date">June 2, 2026</div>
+      <div class="log-content">
+        <div class="log-label">Entry 05 — Transplant Day</div>
+        <h3>Into the Bags, Tubs and Tote</h3>
+        <p>Everything moved outside full-time into 5-gallon mesh grow bags. I mixed three soils together: Miracle-Gro organic potting mix, FlowerDoo and Back to the Roots.</p>
+        <p>I dug cup-sized holes and buried the leggy stems right up to the lowest leaves on everything except the lettuce.</p>
+        <div class="spec-block">
+          <div class="spec-block-title">Lesson Learned</div>
+          <p>Eight plants is far too many for a single 5-gallon bucket.</p>
+        </div>
+        <p>I found two galvanized tubs on the side of the road for free and drilled about ten 1/2" drainage holes in each. One tub got 4 broccoli, 3 chard and 2 lettuce. The oregano went in a coffee can, and potatoes went in a Rubbermaid tote up on blocks.</p>
+        <p>The tomatoes went in late. I started 8 cups of Glacier that night under the basement light for the second tub.</p>
+        <p>There are rabbits around but no deer. I've got 6 tomato cages to put over things if the rabbits get into them.</p>
+      </div>
+    </div>
+
+    <div class="log-entry">
+      <div class="log-date">June 7–15, 2026</div>
+      <div class="log-content">
+        <div class="log-label">Entry 06 — Growth</div>
+        <h3>Everything Took Off</h3>
+        <p>The beans weren't even showing two days before, and then they were up. After a few days out of town I came back to a completely different garden.</p>
+        <p>The potatoes were 4 to 6 inches tall, so I started hilling, adding soil around the stems as they grow. The tomato seedlings started going outside during the day to harden off.</p>
+      </div>
+    </div>
+
+    <div class="log-entry">
+      <div class="log-date">July 31, 2026</div>
+      <div class="log-content">
+        <div class="log-label">Entry 07 — First Harvest</div>
+        <h3>First Beans</h3>
+        <p>First real harvest: a bowl of beans. The Trilogy Mix gave me green and yellow beans in the same bowl.</p>
+        <p>Beans were the last thing I planted and the first thing I harvested. They keep producing too!</p>
+      </div>
+    </div>
+
+    <div class="log-entry">
+      <div class="log-date">August 3, 2026</div>
+      <div class="log-content">
+        <div class="log-label">Entry 08 — Japanese Beetles</div>
+        <h3>The Beetles Showed Up</h3>
+        <p>Japanese beetles hit hard. They destroyed the kale, crushed the spinach, chewed up the broccoli and went after the beans.</p>
+        <p>I picked them off by hand into a bucket of Dawn and water. I never sprayed anything.</p>
+        <p>The potatoes started flopping over around the same time. The tote was full, so there was nowhere left to hill.</p>
+      </div>
+    </div>
+
+    <div class="log-entry">
+      <div class="log-date">August 24–28, 2026</div>
+      <div class="log-content">
+        <div class="log-label">Entry 09 — Late Season</div>
+        <h3>Tomatoes, Lettuce and Chard</h3>
+        <p>The Glacier tomatoes set a ton of fruit for how late I started them. The lower leaves got early blight, but the fruit kept coming. I picked them at the breaker stage, when they start to turn color, and let them finish inside.</p>
+        <p>The Salanova Red Butter lettuce was ready. The guinea pigs got a lot of it.</p>
+        <p>The chard was the surprise. The beetles left it alone and it kept producing.</p>
+      </div>
+    </div>
+
+    <div class="log-entry">
+      <div class="log-date">September 5–7, 2026</div>
+      <div class="log-content">
+        <div class="log-label">Entry 10 — Harvest</div>
+        <h3>Potatoes Out of the Tote</h3>
+        <p>Harvest day: two bowls of potatoes out of the Rubbermaid tote, plus chard and green, purple and yellow beans. We ate the little potatoes that night.</p>
+        <p>Some of the potatoes had swollen white spots on the skin. Most likely the solid tote held too much water. The mesh bags drain a lot better.</p>
+        <p>The Salanova lettuce I cut back started regrowing. It has little buds on it.</p>
+        <div class="spec-block tip">
+          <div class="spec-block-title">Next Season</div>
+          <p>The goal is two full compost barrels by spring so I can stop buying bagged soil, plus an in-ground bed near the house by the hose. Updates here as it happens.</p>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</main>
+</Layout>

@@ -1,0 +1,490 @@
+---
+import Layout from '../../layouts/Layout.astro';
+---
+<Layout title="Safe Meat Temperature Guide — TestedByTom" description="USDA safe minimum internal temperatures for beef, pork, poultry, seafood, eggs and leftovers, with rest times. Filter by what you're cooking.">
+<style>
+  main {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 2.5rem 1.25rem 5rem;
+  }
+
+  .breadcrumb {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    margin-bottom: 1.75rem;
+    letter-spacing: 0.03em;
+  }
+  .breadcrumb a { color: var(--rust); text-decoration: none; }
+  .breadcrumb a:hover { text-decoration: underline; }
+  .breadcrumb span { margin: 0 0.4rem; }
+
+  .post-header {
+    margin-bottom: 2rem;
+    padding-bottom: 2rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .post-tag {
+    display: inline-block;
+    background: var(--rust);
+    color: white;
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    padding: 0.25rem 0.65rem;
+    border-radius: 2px;
+    margin-bottom: 0.85rem;
+  }
+  .post-title {
+    font-family: 'Fraunces', serif;
+    font-size: clamp(1.6rem, 4.5vw, 2.4rem);
+    font-weight: 700;
+    color: var(--brown);
+    line-height: 1.2;
+    margin-bottom: 0.65rem;
+  }
+  .post-subtitle {
+    font-size: 1rem;
+    color: var(--text-muted);
+    font-style: italic;
+    font-family: 'Fraunces', serif;
+    line-height: 1.5;
+  }
+
+  /* ── FILTERS ── */
+  .filter-bar {
+    margin-bottom: 1.5rem;
+  }
+  .filter-label {
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 0.65rem;
+    display: block;
+  }
+  .filter-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .filter-btn {
+    background: var(--warm-white);
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    padding: 0.35rem 0.85rem;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: all 0.15s;
+    font-family: 'Lato', sans-serif;
+    letter-spacing: 0.03em;
+  }
+  .filter-btn:hover {
+    border-color: var(--tan);
+    color: var(--brown);
+  }
+  .filter-btn.active {
+    background: var(--rust);
+    border-color: var(--rust);
+    color: white;
+  }
+
+  /* ── TABLE ── */
+  .table-wrap {
+    overflow-x: auto;
+    border: 1px solid var(--border);
+    border-radius: 2px;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.88rem;
+    background: var(--warm-white);
+  }
+  thead {
+    background: var(--brown);
+    color: var(--cream);
+  }
+  th {
+    padding: 0.85rem 1rem;
+    text-align: left;
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    cursor: pointer;
+    user-select: none;
+  }
+  th:hover { color: var(--tan-light); }
+  th.sorted { color: var(--tan); }
+  th .sort-arrow { margin-left: 0.3rem; opacity: 0.5; }
+  th.sorted .sort-arrow { opacity: 1; }
+
+  tbody tr {
+    border-bottom: 1px solid var(--border);
+    transition: background 0.1s;
+  }
+  tbody tr:last-child { border-bottom: none; }
+  tbody tr:hover { background: var(--cream); }
+  tbody tr.hidden { display: none; }
+
+  td {
+    padding: 0.85rem 1rem;
+    vertical-align: top;
+    color: var(--brown);
+    line-height: 1.5;
+  }
+
+  .oil-name {
+    font-family: 'Fraunces', serif;
+    font-weight: 700;
+    font-size: 0.95rem;
+    color: var(--brown);
+    white-space: nowrap;
+  }
+
+  .smoke-temp {
+    font-weight: 700;
+    color: var(--brown);
+    white-space: nowrap;
+  }
+  .smoke-high { color: var(--green); }
+  .smoke-med { color: var(--rust); }
+  .smoke-low { color: #9b6b4a; }
+
+  .tag-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem;
+  }
+  .tag {
+    background: var(--tan-light);
+    border-radius: 2px;
+    padding: 0.15rem 0.5rem;
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--brown);
+    white-space: nowrap;
+  }
+  .tag.avoid {
+    background: #fde8e0;
+    color: #a03010;
+  }
+
+  .flavor-note {
+    font-style: italic;
+    color: var(--text-muted);
+    font-size: 0.83rem;
+  }
+
+  .no-results {
+    text-align: center;
+    padding: 3rem 1rem;
+    color: var(--text-muted);
+    font-style: italic;
+    font-family: 'Fraunces', serif;
+    display: none;
+  }
+
+  /* ── LEGEND ── */
+  .legend {
+    display: flex;
+    gap: 1.5rem;
+    flex-wrap: wrap;
+    margin-top: 1rem;
+    font-size: 0.78rem;
+    color: var(--text-muted);
+  }
+  .legend-item { display: flex; align-items: center; gap: 0.4rem; }
+  .legend-dot {
+    width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0;
+  }
+
+  .back-link {
+    display: inline-block;
+    margin-top: 3rem;
+    font-size: 0.85rem;
+    color: var(--rust);
+    text-decoration: none;
+  }
+  .back-link:hover { text-decoration: underline; }
+
+  @media (max-width: 640px) {
+    th, td { padding: 0.65rem 0.75rem; }
+  }
+</style>
+
+<main>
+  <div class="breadcrumb">
+    <a href="/">Home</a><span>›</span>
+    <a href="/household-tips">Household Tips</a><span>›</span>
+    Safe Meat Temperature Guide
+  </div>
+
+  <div class="post-header">
+    <span class="post-tag">Reference · Kitchen</span>
+    <h1 class="post-title">Safe Meat Temperature Guide</h1>
+    <p class="post-subtitle">The safe internal temperature for everything you're likely to cook, straight from the USDA. Filter by what's on the grill tonight.</p>
+  </div>
+
+  <div class="filter-bar">
+    <span class="filter-label">Filter by</span>
+    <div class="filter-buttons">
+      <button class="filter-btn active" data-filter="all">Everything</button>
+      <button class="filter-btn" data-filter="beef">Beef & Lamb</button>
+      <button class="filter-btn" data-filter="pork">Pork</button>
+      <button class="filter-btn" data-filter="poultry">Poultry</button>
+      <button class="filter-btn" data-filter="ground">Ground Meat</button>
+      <button class="filter-btn" data-filter="seafood">Seafood</button>
+      <button class="filter-btn" data-filter="eggs">Eggs</button>
+      <button class="filter-btn" data-filter="game">Game</button>
+      <button class="filter-btn" data-filter="leftovers">Leftovers</button>
+    </div>
+  </div>
+
+  <div class="table-wrap">
+    <table id="guide-table">
+      <thead>
+        <tr>
+          <th data-col="name">Food <span class="sort-arrow">↕</span></th>
+          <th data-col="smoke" class="sorted">Safe Temp <span class="sort-arrow">↓</span></th>
+          <th data-col="flavor">Rest</th>
+          <th data-col="best">Notes</th>
+          <th data-col="avoid">Type</th>
+        </tr>
+      </thead>
+      <tbody id="guide-body">
+        <tr data-uses="beef">
+          <td><div class="oil-name">Beef Steaks, Roasts & Chops</div><div class="flavor-note">Whole cuts</div></td>
+          <td><span class="smoke-temp smoke-med">145°F / 63°C</span></td>
+          <td>3 min</td>
+          <td>Pull at 145°F and let it rest. Go higher if you like it more done.</td>
+          <td><div class="tag-list"><span class="tag">Beef</span></div></td>
+        </tr>
+        <tr data-uses="beef ground">
+          <td><div class="oil-name">Ground Beef & Burgers</div><div class="flavor-note">Includes meatballs and meatloaf</div></td>
+          <td><span class="smoke-temp smoke-med">160°F / 71°C</span></td>
+          <td>None</td>
+          <td>Grinding spreads surface bacteria all the way through, so ground meat needs more heat.</td>
+          <td><div class="tag-list"><span class="tag">Beef</span></div></td>
+        </tr>
+        <tr data-uses="beef">
+          <td><div class="oil-name">Lamb, Veal & Goat</div><div class="flavor-note">Steaks, roasts, chops</div></td>
+          <td><span class="smoke-temp smoke-med">145°F / 63°C</span></td>
+          <td>3 min</td>
+          <td>Same rule as beef steaks.</td>
+          <td><div class="tag-list"><span class="tag">Lamb · Veal</span></div></td>
+        </tr>
+        <tr data-uses="beef ground">
+          <td><div class="oil-name">Ground Lamb, Veal & Goat</div><div class="flavor-note">Includes sausage</div></td>
+          <td><span class="smoke-temp smoke-med">160°F / 71°C</span></td>
+          <td>None</td>
+          <td>Treat it like ground beef.</td>
+          <td><div class="tag-list"><span class="tag">Lamb · Veal</span></div></td>
+        </tr>
+        <tr data-uses="pork">
+          <td><div class="oil-name">Pork Chops, Roasts & Tenderloin</div><div class="flavor-note">Whole cuts</div></td>
+          <td><span class="smoke-temp smoke-med">145°F / 63°C</span></td>
+          <td>3 min</td>
+          <td>A little pink in the middle is fine at 145°F.</td>
+          <td><div class="tag-list"><span class="tag">Pork</span></div></td>
+        </tr>
+        <tr data-uses="pork ground">
+          <td><div class="oil-name">Ground Pork & Sausage</div><div class="flavor-note">Fresh, uncooked</div></td>
+          <td><span class="smoke-temp smoke-med">160°F / 71°C</span></td>
+          <td>None</td>
+          <td>Fresh brats and breakfast sausage go here.</td>
+          <td><div class="tag-list"><span class="tag">Pork</span></div></td>
+        </tr>
+        <tr data-uses="pork">
+          <td><div class="oil-name">Fresh or Raw Ham</div><div class="flavor-note">Uncooked</div></td>
+          <td><span class="smoke-temp smoke-med">145°F / 63°C</span></td>
+          <td>3 min</td>
+          <td>Check the label. If it doesn't say fully cooked, it's raw.</td>
+          <td><div class="tag-list"><span class="tag">Pork</span></div></td>
+        </tr>
+        <tr data-uses="pork leftovers">
+          <td><div class="oil-name">Precooked Ham, Reheated</div><div class="flavor-note">Fully cooked</div></td>
+          <td><span class="smoke-temp smoke-med">165°F / 74°C</span></td>
+          <td>None</td>
+          <td>140°F is enough if it was packaged in a USDA-inspected plant.</td>
+          <td><div class="tag-list"><span class="tag">Pork</span></div></td>
+        </tr>
+        <tr data-uses="poultry">
+          <td><div class="oil-name">Chicken & Turkey, Any Cut</div><div class="flavor-note">Breasts, thighs, wings, whole birds</div></td>
+          <td><span class="smoke-temp smoke-med">165°F / 74°C</span></td>
+          <td>None</td>
+          <td>Check the thickest part, away from the bone.</td>
+          <td><div class="tag-list"><span class="tag">Poultry</span></div></td>
+        </tr>
+        <tr data-uses="poultry ground">
+          <td><div class="oil-name">Ground Chicken & Turkey</div><div class="flavor-note">Includes poultry sausage</div></td>
+          <td><span class="smoke-temp smoke-med">165°F / 74°C</span></td>
+          <td>None</td>
+          <td>Same 165°F as whole poultry.</td>
+          <td><div class="tag-list"><span class="tag">Poultry</span></div></td>
+        </tr>
+        <tr data-uses="poultry">
+          <td><div class="oil-name">Duck & Goose</div><div class="flavor-note">Any cut</div></td>
+          <td><span class="smoke-temp smoke-med">165°F / 74°C</span></td>
+          <td>None</td>
+          <td>Same 165°F as chicken.</td>
+          <td><div class="tag-list"><span class="tag">Poultry</span></div></td>
+        </tr>
+        <tr data-uses="poultry leftovers">
+          <td><div class="oil-name">Stuffing</div><div class="flavor-note">Cooked alone or in the bird</div></td>
+          <td><span class="smoke-temp smoke-med">165°F / 74°C</span></td>
+          <td>None</td>
+          <td>Check the center of the stuffing, not just the bird.</td>
+          <td><div class="tag-list"><span class="tag">Poultry</span></div></td>
+        </tr>
+        <tr data-uses="game">
+          <td><div class="oil-name">Venison & Rabbit</div><div class="flavor-note">Any cut</div></td>
+          <td><span class="smoke-temp smoke-med">160°F / 71°C</span></td>
+          <td>None</td>
+          <td>Wild game goes to 160°F.</td>
+          <td><div class="tag-list"><span class="tag">Game</span></div></td>
+        </tr>
+        <tr data-uses="seafood">
+          <td><div class="oil-name">Fish</div><div class="flavor-note">Fillets and whole fish</div></td>
+          <td><span class="smoke-temp smoke-med">145°F / 63°C</span></td>
+          <td>None</td>
+          <td>Or cook until the flesh is opaque and flakes with a fork.</td>
+          <td><div class="tag-list"><span class="tag">Seafood</span></div></td>
+        </tr>
+        <tr data-uses="seafood">
+          <td><div class="oil-name">Shrimp, Lobster, Crab & Scallops</div><div class="flavor-note">No thermometer needed</div></td>
+          <td><span class="smoke-temp smoke-low" data-val="0">By look</span></td>
+          <td>None</td>
+          <td>Cook until the flesh is pearly or white and opaque.</td>
+          <td><div class="tag-list"><span class="tag">Seafood</span></div></td>
+        </tr>
+        <tr data-uses="seafood">
+          <td><div class="oil-name">Clams, Oysters & Mussels</div><div class="flavor-note">No thermometer needed</div></td>
+          <td><span class="smoke-temp smoke-low" data-val="0">By look</span></td>
+          <td>None</td>
+          <td>Cook until the shells open. Toss any that stay shut.</td>
+          <td><div class="tag-list"><span class="tag">Seafood</span></div></td>
+        </tr>
+        <tr data-uses="eggs">
+          <td><div class="oil-name">Egg Dishes</div><div class="flavor-note">Quiche, frittata, casseroles</div></td>
+          <td><span class="smoke-temp smoke-med">160°F / 71°C</span></td>
+          <td>None</td>
+          <td>Check the center.</td>
+          <td><div class="tag-list"><span class="tag">Eggs</span></div></td>
+        </tr>
+        <tr data-uses="eggs">
+          <td><div class="oil-name">Eggs</div><div class="flavor-note">Fried, scrambled, poached</div></td>
+          <td><span class="smoke-temp smoke-low" data-val="0">By look</span></td>
+          <td>None</td>
+          <td>Cook until the yolk and white are firm.</td>
+          <td><div class="tag-list"><span class="tag">Eggs</span></div></td>
+        </tr>
+        <tr data-uses="leftovers">
+          <td><div class="oil-name">Leftovers & Casseroles</div><div class="flavor-note">Reheating anything</div></td>
+          <td><span class="smoke-temp smoke-med">165°F / 74°C</span></td>
+          <td>None</td>
+          <td>Reheat all the way to 165°F, not just warm.</td>
+          <td><div class="tag-list"><span class="tag">Leftovers</span></div></td>
+        </tr>
+
+      </tbody>
+    </table>
+    <div class="no-results" id="no-results">Nothing matches that filter.</div>
+  </div>
+
+  <div class="legend">
+    <div class="legend-item">"By look" means the USDA goes by how it looks, not a number.</div>
+  </div>
+
+  <div class="legend" style="flex-direction:column;align-items:flex-start;gap:0.4rem;">
+    <div class="legend-item">These are the USDA's safe minimum temperatures, from the FoodSafety.gov chart (last reviewed November 2024).</div>
+    <div class="legend-item">Put the thermometer in the thickest part of the meat, away from bone, fat and gristle.</div>
+    <div class="legend-item">Rest time means letting the meat sit after it comes off the heat. The temperature holds or climbs during that time, and that finishes the job.</div>
+  </div>
+
+  <a href="/household-tips" class="back-link">← Back to Household Tips</a>
+</main>
+
+<script>
+  // ── FILTER ──
+  const filterBtns = document.querySelectorAll('.filter-btn');
+  const rows = document.querySelectorAll('#guide-body tr');
+  const noResults = document.getElementById('no-results');
+
+  filterBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      filterBtns.forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+
+      const filter = btn.dataset.filter;
+      let visible = 0;
+
+      rows.forEach(row => {
+        if (filter === 'all' || row.dataset.uses.includes(filter)) {
+          row.classList.remove('hidden');
+          visible++;
+        } else {
+          row.classList.add('hidden');
+        }
+      });
+
+      noResults.style.display = visible === 0 ? 'block' : 'none';
+    });
+  });
+
+  // ── SORT ──
+  const headers = document.querySelectorAll('th[data-col]');
+  let currentSort = { col: 'smoke', dir: 'desc' };
+
+  headers.forEach(th => {
+    th.addEventListener('click', () => {
+      const col = th.dataset.col;
+      if (currentSort.col === col) {
+        currentSort.dir = currentSort.dir === 'asc' ? 'desc' : 'asc';
+      } else {
+        currentSort.col = col;
+        currentSort.dir = col === 'smoke' ? 'desc' : 'asc';
+      }
+
+      headers.forEach(h => {
+        h.classList.remove('sorted');
+        h.querySelector('.sort-arrow').textContent = '↕';
+      });
+      th.classList.add('sorted');
+      th.querySelector('.sort-arrow').textContent = currentSort.dir === 'asc' ? '↑' : '↓';
+
+      const tbody = document.getElementById('guide-body');
+      const rowsArr = Array.from(rows);
+
+      rowsArr.sort((a, b) => {
+        let aVal, bVal;
+        if (col === 'smoke') {
+          aVal = parseInt(a.querySelector('.smoke-temp').textContent) || 0;
+          bVal = parseInt(b.querySelector('.smoke-temp').textContent) || 0;
+        } else if (col === 'name') {
+          aVal = a.querySelector('.oil-name').textContent.trim();
+          bVal = b.querySelector('.oil-name').textContent.trim();
+        } else {
+          aVal = a.cells[col === 'flavor' ? 2 : col === 'best' ? 3 : 4].textContent.trim();
+          bVal = b.cells[col === 'flavor' ? 2 : col === 'best' ? 3 : 4].textContent.trim();
+        }
+
+        if (typeof aVal === 'number') {
+          return currentSort.dir === 'asc' ? aVal - bVal : bVal - aVal;
+        }
+        return currentSort.dir === 'asc'
+          ? aVal.localeCompare(bVal)
+          : bVal.localeCompare(aVal);
+      });
+
+      rowsArr.forEach(row => tbody.appendChild(row));
+    });
+  });
+</script>
+</Layout>
